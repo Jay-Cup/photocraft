@@ -1,28 +1,28 @@
 # PhotoCraft app icon
 
-The stable icon in this fork is **Edgework**, a flat fox by OmegaDarling, on a near-black tile.
+The stable icon in this fork is **Edgework**, a flat fox by OmegaDarling, in blue and white with no
+background. Up to 48 px it is drawn from a compact version with fewer, larger shapes.
 
 ## Palette
 
 | Colour | Hex | Used for |
 |---|---|---|
-| Ink | `#0b0b0c` | the tile (added here) |
-| Blue | `#96bdff` | the fox's face, chest and tail |
-| Grey | `#584c58` | the fox's silhouette |
+| Blue | `#2f7bf5` | the fox's silhouette, and the compact version's eye |
+| White | `#ffffff` | the fox's face, chest and tail |
 
-The artwork has no tile of its own. Its grey is close to the grey of the title bar, so the tile
-keeps the whole fox visible there and on any taskbar.
+The original grey (`#584c58`) is close to the grey of the title bar, so the silhouette vanished there.
 
 ## Geometry
 
-A 512-unit tile (`viewBox="0 0 512 512"`), rounded square with `rx=112`, no border, the fox centred
-in it. The macOS renders pad it onto Apple's 824/1024 icon grid; the Windows and Linux renders use
-the whole tile, as the other Crafting Apps do.
+The fox fills a transparent 512-unit square (`viewBox="0 0 512 512"`). The macOS renders pad it onto
+Apple's 824/1024 icon grid; the Windows and Linux renders use the whole square. The compact version is
+drawn on a 16-unit grid, so its ears and eye land on whole pixels at 16 and 32 px.
 
 ## Provenance
 
 `svg/PhotoCraft.svg` from [BetterIcon's Edgework pack](https://github.com/BinziiBinzet/bettericon-craft-apps/tree/7de33e0f47f9b4f90b9fe4fdefa0940f164e7b0d/Craft-Icons-OmegaDarling/Edgework),
-by OmegaDarling. Changed here: scaled and centred on the added tile. License: see `LICENSE.txt`.
+by OmegaDarling. Changed here: recoloured and scaled, and redrawn with fewer shapes as
+`photocraft-compact.svg`. License: see `LICENSE.txt`.
 
 `photocraft-small.svg`, `photocraft.icns` and the nightly files are still the original nine-tailed
 kitsune, the project owner's drawing made in ArtCraft: the macOS files can only be regenerated on a Mac.
@@ -30,6 +30,8 @@ kitsune, the project owner's drawing made in ArtCraft: the macOS files can only 
 ## Files
 
 - `photocraft.svg`: canonical master.
+- `photocraft-compact.svg`: the version for 48 px and below; the title bar draws it directly.
+- `photocraft-compact.png`: its 256 px render, the window icon on Windows.
 - `photocraft-small.svg`: lighter trace (traced at 1024 px); source for the macOS DMG background.
 - `photocraft-1024.png`: 1024 px render on the macOS grid.
 - `photocraft.icns`: macOS bundle icon (`CFBundleIconFile`).
@@ -46,7 +48,7 @@ details and tests the `.ico` sizes and the WiX icon references.
 
 ## Regenerate
 
-Replace `photocraft.svg` (and `photocraft-small.svg`), then run `packaging/icons.sh`. It needs
+Replace `photocraft.svg` and `photocraft-compact.svg` (and `photocraft-small.svg`), then run `packaging/icons.sh`. It needs
 `resvg`, plus `iconutil` on macOS; the `.ico` is packed by `cargo xtask ico`.
 
 ## Nightly channel

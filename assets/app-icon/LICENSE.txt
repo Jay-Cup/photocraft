@@ -13,11 +13,11 @@ Regenerate the derived files with packaging/icons.sh.
 
 ----
 
-2. Edgework app icon (photocraft.svg and the files packaging/icons.sh makes from it:
-photocraft-1024.png, photocraft.ico, hicolor/).
+2. Edgework app icon (photocraft.svg, photocraft-compact.svg and the files packaging/icons.sh makes from them:
+photocraft-compact.png, photocraft-1024.png, photocraft.ico, hicolor/).
 
 Artwork by OmegaDarling, from https://github.com/BinziiBinzet/bettericon-craft-apps/tree/7de33e0f47f9b4f90b9fe4fdefa0940f164e7b0d/Craft-Icons-OmegaDarling/Edgework
-placed on a tile here. Licensed under:
+recoloured here, and redrawn with fewer shapes for small sizes. Licensed under:
 
 MIT License
 
