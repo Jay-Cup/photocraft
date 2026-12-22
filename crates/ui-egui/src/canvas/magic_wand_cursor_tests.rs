@@ -1,5 +1,5 @@
-//! #16817: the Magic Wand's cursor is its own toolbar icon with the hotspot at the wand's tip; Shift, Alt and both
-//! badge it only when there is a selection; Precise Other Cursors and Caps Lock give the crosshair; over a selection a
+//! #16817: the Magic Wand's cursor is its own toolbar icon with the hotspot at the wand's tip; Shift, Alt, both and
+//! the options bar's mode badge it only when there is a selection; Precise Other Cursors and Caps Lock give the crosshair; over a selection a
 //! press would drag it keeps the move cursor. Driven through real egui input on the real canvas; the assertions read
 //! the cursor the tool asked the tool host for.
 
@@ -56,6 +56,25 @@ fn shift_and_alt_badge_the_wand_only_with_a_selection() {
     assert_eq!(wand_badge(cursor_with(&mut h, Modifiers::SHIFT)), Some(CursorBadge::Add));
     assert_eq!(wand_badge(cursor_with(&mut h, Modifiers::ALT)), Some(CursorBadge::Subtract));
     assert_eq!(wand_badge(cursor_with(&mut h, Modifiers::SHIFT | Modifiers::ALT)), Some(CursorBadge::Intersect));
+}
+
+/// The options bar's mode badges the wand as it does the Marquees and the Lassos, since a click combines that way.
+#[test]
+fn the_options_bar_mode_badges_the_wand_only_with_a_selection() {
+    let modes = [(1, CursorBadge::Add), (2, CursorBadge::Subtract), (3, CursorBadge::Intersect)];
+    let mut h = harness(Tool::MagicWand);
+    for (mode, _) in modes {
+        h.state_mut().ui.set_selection_mode(mode);
+        assert_eq!(wand_badge(cursor_with(&mut h, Modifiers::NONE)), None, "mode {mode}, no selection to combine with");
+    }
+    // The pointer is inside this selection: in these modes a press there samples, so the wand stays.
+    h.state_mut().run("select.rect", json!({"x": 50, "y": 100, "width": 100, "height": 100})).unwrap();
+    for (mode, badge) in modes {
+        h.state_mut().ui.set_selection_mode(mode);
+        assert_eq!(wand_badge(cursor_with(&mut h, Modifiers::NONE)), Some(badge), "mode {mode}");
+        assert_eq!(wand_badge(cursor_with(&mut h, Modifiers::SHIFT)), Some(CursorBadge::Add), "Shift wins over mode {mode}");
+        assert_eq!(wand_badge(cursor_with(&mut h, Modifiers::ALT)), Some(CursorBadge::Subtract), "Alt wins over mode {mode}");
+    }
 }
 
 #[test]
