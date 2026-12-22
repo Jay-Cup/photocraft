@@ -1,33 +1,35 @@
 # PhotoCraft app icon
 
-A **nine-tailed kitsune with a brow diamond**: an engraving portrait, seated, looking back at the
-viewer, in the Crafting Apps' owl-template framing (full-bleed field, head and body filling the
-tile, tails running off the edges).
+The stable icon in this fork is **Edgework**, a flat fox by OmegaDarling, on a near-black tile.
 
 ## Palette
 
-Exactly three colours:
-
 | Colour | Hex | Used for |
 |---|---|---|
-| Ink | `#0b0b0c` | line work and contours |
-| Paper | `#efe9dc` | the figure |
-| PhotoCraft blue (app colour) | `#2f7bf5` | the full-bleed field |
+| Ink | `#0b0b0c` | the tile (added here) |
+| Blue | `#96bdff` | the fox's face, chest and tail |
+| Grey | `#584c58` | the fox's silhouette |
+
+The artwork has no tile of its own. Its grey is close to the grey of the title bar, so the tile
+keeps the whole fox visible there and on any taskbar.
 
 ## Geometry
 
-A 512-unit tile (`viewBox="0 0 512 512"`), rounded square with `rx=112`, no border. The macOS
-renders pad it onto Apple's 824/1024 icon grid; the Windows and Linux renders use the whole tile,
-as the other Crafting Apps do.
+A 512-unit tile (`viewBox="0 0 512 512"`), rounded square with `rx=112`, no border, the fox centred
+in it. The macOS renders pad it onto Apple's 824/1024 icon grid; the Windows and Linux renders use
+the whole tile, as the other Crafting Apps do.
 
 ## Provenance
 
-The owner's original drawing, made in ArtCraft (2880 px, engraving style, keyed to the palette),
-vectorised. License: see `LICENSE.txt`.
+`svg/PhotoCraft.svg` from [BetterIcon's Edgework pack](https://github.com/BinziiBinzet/bettericon-craft-apps/tree/7de33e0f47f9b4f90b9fe4fdefa0940f164e7b0d/Craft-Icons-OmegaDarling/Edgework),
+by OmegaDarling. Changed here: scaled and centred on the added tile. License: see `LICENSE.txt`.
+
+`photocraft-small.svg`, `photocraft.icns` and the nightly files are still the original nine-tailed
+kitsune, the project owner's drawing made in ArtCraft: the macOS files can only be regenerated on a Mac.
 
 ## Files
 
-- `photocraft.svg`: canonical master (traced at 2048 px).
+- `photocraft.svg`: canonical master.
 - `photocraft-small.svg`: lighter trace (traced at 1024 px); source for the macOS DMG background.
 - `photocraft-1024.png`: 1024 px render on the macOS grid.
 - `photocraft.icns`: macOS bundle icon (`CFBundleIconFile`).
