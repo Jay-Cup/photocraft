@@ -35,7 +35,7 @@ pub(crate) enum ToolCommand {
     PolygonLasso,
     #[command(label = "Magnetic Lasso Tool", icon = "lasso_magnetic", kind = "tool", group = "L", default = "L", alias = "tools.select.magneticLasso")]
     MagneticLasso,
-    #[command(label = "Magic Wand Tool", icon = "wand_sparkles", kind = "tool", group = "W", default = "W", alias = "tools.select.magicWand")]
+    #[command(label = "Magic Wand Tool", icon = "wand-sparkles-left", kind = "tool", group = "W", default = "W", alias = "tools.select.magicWand")]
     MagicWand,
     #[command(label = "Crop Tool", icon = "crop", kind = "tool", group = "C", default = "C", alias = "tools.select.crop")]
     Crop,

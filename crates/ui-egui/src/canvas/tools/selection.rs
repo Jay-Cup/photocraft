@@ -822,9 +822,9 @@ impl WandPass<'_> {
     }
 }
 
-/// The Magic Wand icon's point that sits on the pointer, in its 24-unit box: the wand's tip, at the upper right of the
-/// default set's `wand_sparkles` glyph.
-pub(crate) const WAND_HOTSPOT: egui::Vec2 = egui::vec2(20.5, 3.5);
+/// The Magic Wand icon's point that sits on the pointer, in its 24-unit box: the wand's tip, at the upper left of the
+/// app's own `wand-sparkles-left` glyph.
+pub(crate) const WAND_HOTSPOT: egui::Vec2 = egui::vec2(3.5, 3.5);
 
 impl CanvasTool for WandPass<'_> {
     fn each_pass(&mut self, cx: &mut ToolContext<'_>) {
