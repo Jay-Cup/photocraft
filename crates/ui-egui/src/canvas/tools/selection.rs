@@ -815,9 +815,8 @@ impl WandPass<'_> {
 
     /// The Magic Wand's cursor (#16817). Over a selection a press would drag, and while that drag runs, it is the
     /// marquee's move cursor, the one every selection tool shows there (#12572). Otherwise it is the toolbar's wand with
-    /// the hotspot at its tip, badged "+", "−" or "×" for Shift, Alt or both when there is a selection to combine with;
-    /// Precise Other Cursors or Caps Lock give the crosshair. The options bar's mode alone adds no badge: that case was
-    /// not measured and keeps its unbadged cursor.
+    /// the hotspot at its tip, badged by the rule the Marquees and the Lassos share: "+", "−" or "×" for the keys or the
+    /// options bar's mode when there is a selection to combine with. Precise Other Cursors or Caps Lock give the crosshair.
     fn wand_cursor(&mut self, cx: &ToolContext<'_>) -> Cursor {
         let over = cx.pointer.as_ref().is_some_and(|pointer| cx.space().is_some_and(|space| self.drag_kind(pointer, space.view.to_doc(pointer.pos)).is_some()));
         if self.state.drag.active() || over {
@@ -826,14 +825,14 @@ impl WandPass<'_> {
         if cx.precise() {
             return Cursor::Painted(PaintedCursor::Crosshair);
         }
-        let badge = if self.probe.has_selection() { SelectionOperation::resolve(SelectionOperation::New, cx.mods, true).badge() } else { None };
+        let badge = SelectionOperation::hover_badge(self.bar, cx.mods, self.probe.has_selection());
         Cursor::Painted(PaintedCursor::tool(crate::icons::tool_icon(Tool::MagicWand), WAND_HOTSPOT, badge))
     }
 }
 
-/// The Magic Wand icon's point that sits on the pointer, in its 24-unit box: the wand's tip, at the upper right of the
-/// default set's `wand_sparkles` glyph.
-pub(crate) const WAND_HOTSPOT: egui::Vec2 = egui::vec2(20.5, 3.5);
+/// The Magic Wand icon's point that sits on the pointer, in its 24-unit box: the wand's tip, at the upper left of the
+/// app's own `wand-sparkles-left` glyph.
+pub(crate) const WAND_HOTSPOT: egui::Vec2 = egui::vec2(3.35, 3.35);
 
 impl CanvasTool for WandPass<'_> {
     fn each_pass(&mut self, cx: &mut ToolContext<'_>) {
