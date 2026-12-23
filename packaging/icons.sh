@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Regenerate every app icon from assets/app-icon/photocraft.svg (the canonical master).
+# Regenerate every app icon from assets/app-icon/photocraft.svg (the canonical master) and, for 48 px and
+# below, photocraft-compact.svg (the same fox with fewer, larger shapes).
 #
 # Needs: resvg (brew install resvg / cargo install resvg). On macOS, iconutil also writes the
 # .icns. The outputs are committed, so packaging never needs these tools.
@@ -9,26 +10,30 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DIR="$ROOT/assets/app-icon"
 SVG="$DIR/photocraft.svg"
+COMPACT="$DIR/photocraft-compact.svg"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
 command -v resvg >/dev/null || { echo "error: resvg not found (brew install resvg)" >&2; exit 1; }
 
-# The artwork is a full-bleed 512-unit tile (rx=112). macOS icons pad it to Apple's 824/1024 body
-# grid (transparent margin). Windows and Linux use the whole tile, so their corners are as round
-# as the other Craft apps' (#4478).
+# The artwork fills a 512-unit square with no background. macOS icons pad it to Apple's 824/1024
+# body grid (transparent margin). Windows and Linux use the whole square.
 grep -q 'viewBox="0 0 512 512"' "$SVG" || { echo "error: expected viewBox=\"0 0 512 512\" in $SVG" >&2; exit 1; }
 MAC="$TMP/mac.svg"
 sed 's/viewBox="0 0 512 512"/viewBox="-62 -62 636 636"/' "$SVG" >"$MAC"
 
 render() { resvg -w "$2" -h "$2" "$1" "$3" </dev/null; }
+# The artwork to draw at $1 px.
+art() { if (($1 <= 48)); then echo "$COMPACT"; else echo "$SVG"; fi; }
 
 render "$MAC" 1024 "$DIR/photocraft-1024.png"
+# The Windows window icon: eframe scales it down to the title-bar and taskbar sizes.
+render "$COMPACT" 256 "$DIR/photocraft-compact.png"
 
 # Linux hicolor theme.
 for s in 16 24 32 48 64 128 256 512; do
   mkdir -p "$DIR/hicolor/${s}x${s}/apps"
-  render "$SVG" "$s" "$DIR/hicolor/${s}x${s}/apps/ai.storyteller.photocraft.png"
+  render "$(art "$s")" "$s" "$DIR/hicolor/${s}x${s}/apps/ai.storyteller.photocraft.png"
 done
 mkdir -p "$DIR/hicolor/scalable/apps"
 # QtSvg drops a path whose data is over roughly 250 KB. The traced -small.svg is one 319 KB ink
@@ -43,7 +48,7 @@ printf '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1
 # Windows .ico.
 ICO_PNGS=()
 for s in 16 20 24 32 40 48 64 128 256; do
-  render "$SVG" "$s" "$TMP/ico-$s.png"
+  render "$(art "$s")" "$s" "$TMP/ico-$s.png"
   ICO_PNGS+=("$TMP/ico-$s.png")
 done
 (cd "$ROOT" && cargo run -q -p xtask -- ico "$DIR/photocraft.ico" "${ICO_PNGS[@]}")

@@ -16,7 +16,8 @@
 //! identity before any native window.
 
 /// Window, taskbar and (when running unbundled) Dock icon. macOS gets the padded 1024 px render
-/// on Apple's icon grid; elsewhere the 256 px hicolor render of the full tile.
+/// on Apple's icon grid; Windows, which shows it at title-bar and taskbar sizes only, the compact
+/// artwork; elsewhere the 256 px hicolor render.
 pub fn window_icon() -> egui::IconData {
     match eframe::icon_data::from_png_bytes(icon_png(crate::build_flavor::COMPILED, cfg!(target_os = "macos"))) {
         Ok(icon) => icon,
@@ -65,7 +66,9 @@ fn in_app_bundle(exe: &std::path::Path) -> bool {
 
 #[cfg(target_os = "macos")]
 const PNG: &[u8] = include_bytes!("../../../assets/app-icon/photocraft-1024.png");
-#[cfg(not(target_os = "macos"))]
+#[cfg(windows)]
+const PNG: &[u8] = include_bytes!("../../../assets/app-icon/photocraft-compact.png");
+#[cfg(not(any(target_os = "macos", windows)))]
 const PNG: &[u8] = include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/ai.storyteller.photocraft.png");
 
 #[cfg(test)]
@@ -155,13 +158,21 @@ mod tests {
     }
 
     #[test]
-    fn windows_and_linux_icons_keep_the_round_corners() {
-        // rx=112 of 512 leaves (10, 10) of a 256 px render transparent; the old crop filled it (#4478).
-        let png = include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/ai.storyteller.photocraft.png");
-        let icon = eframe::icon_data::from_png_bytes(png).unwrap();
-        assert_eq!(icon.width, 256);
-        assert_eq!(icon.rgba[(10 * 256 + 10) * 4 + 3], 0, "corner is transparent");
-        assert_eq!(icon.rgba[(128 * 256 + 2) * 4 + 3], 255, "the tile is full bleed");
+    fn windows_and_linux_icons_have_no_background_and_fill_their_width() {
+        let full: &[u8] = include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/ai.storyteller.photocraft.png");
+        let compact: &[u8] = include_bytes!("../../../assets/app-icon/photocraft-compact.png");
+        for png in [full, compact] {
+            let icon = eframe::icon_data::from_png_bytes(png).unwrap();
+            let side = icon.width as usize;
+            let alpha = |x: usize, y: usize| icon.rgba[(y * side + x) * 4 + 3];
+            for (x, y) in [(0, 0), (side - 1, 0), (side - 1, side - 1)] {
+                assert_eq!(alpha(x, y), 0, "corner ({x}, {y}) is transparent");
+            }
+            // The macOS render's margin would leave these columns empty (#4478).
+            let margin = side / 32;
+            assert!((0..side).any(|y| alpha(margin, y) == 255), "the art reaches the left edge");
+            assert!((0..side).any(|y| alpha(side - 1 - margin, y) == 255), "the art reaches the right edge");
+        }
     }
 
     /// The `.ico` build.rs embeds: every size Windows asks for, each a valid PNG or BMP image.

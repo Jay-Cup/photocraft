@@ -1,5 +1,4 @@
-PhotoCraft app icon (photocraft.svg, photocraft-small.svg and every file derived from them in
-this directory: photocraft-1024.png, photocraft.icns, photocraft.ico, hicolor/).
+1. Original PhotoCraft app icon (photocraft-small.svg, photocraft.icns and the photocraft-nightly files).
 
 Original artwork made for this project by the project owner: an engraving-style drawing created
 in ArtCraft, then vectorised. No third-party material. Licensed like the rest of PhotoCraft,
@@ -11,3 +10,33 @@ under either of
 at your option.
 
 Regenerate the derived files with packaging/icons.sh.
+
+----
+
+2. Edgework app icon (photocraft.svg, photocraft-compact.svg and the files packaging/icons.sh makes from them:
+photocraft-compact.png, photocraft-1024.png, photocraft.ico, hicolor/).
+
+Artwork by OmegaDarling, from https://github.com/BinziiBinzet/bettericon-craft-apps/tree/7de33e0f47f9b4f90b9fe4fdefa0940f164e7b0d/Craft-Icons-OmegaDarling/Edgework
+recoloured here, and redrawn with fewer shapes for small sizes. Licensed under:
+
+MIT License
+
+Copyright (c) 2026 Binzii
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
