@@ -15,6 +15,7 @@ pub(crate) mod outline_fill;
 pub(crate) mod retouch;
 mod scrollbar_hover;
 pub(crate) mod selection;
+mod wand_adjust;
 
 #[cfg(test)]
 mod momentary_zoom_scrubby_tests;

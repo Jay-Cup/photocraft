@@ -790,6 +790,10 @@ pub struct ToolOptions {
     /// Eyedropper's.
     #[serde(default = "one_u32")]
     pub magic_wand_sample_size: u32,
+    /// Magic Wand › Live Tolerance: a sideways drag, or an edit of the Tolerance field, adjusts the last click. Off, the
+    /// wand only clicks, and a new Tolerance is for the next click.
+    #[serde(default = "yes")]
+    pub magic_wand_live_tolerance: bool,
     /// Art History Brush: dab layout, Area (0–100), Tolerance (0–100).
     #[serde(default = "default_art_history_style")]
     pub art_history_style: String,
@@ -1194,6 +1198,7 @@ impl Default for ToolOptions {
             red_eye_darken: 50.0,
             eyedropper: EyedropperOptions::default(),
             magic_wand_sample_size: 1,
+            magic_wand_live_tolerance: true,
             art_history_style: default_art_history_style(),
             art_history_area: 50.0,
             art_history_tolerance: 0.0,

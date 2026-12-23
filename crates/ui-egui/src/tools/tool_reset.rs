@@ -305,7 +305,7 @@ pub fn option_keys(tool: Tool) -> &'static [&'static str] {
         Tool::SingleRowMarquee | Tool::SingleColumnMarquee => reset!(feather),
         Tool::Lasso | Tool::PolygonLasso => reset!(feather, anti_alias),
         Tool::MagneticLasso => reset!(feather, anti_alias, magnetic),
-        Tool::MagicWand => reset!(tolerance, anti_alias, contiguous, magic_wand_sample_size),
+        Tool::MagicWand => reset!(tolerance, anti_alias, contiguous, magic_wand_sample_size, magic_wand_live_tolerance),
         Tool::QuickSelection => reset!(enhance_edge, quick_selection_mode),
         // Reset Tool restoring the Overlay Options Opacity is measured (0 back to 32 %); whether it
         // restores Color, Outline, the Show Overlay radios and Show all objects is not (#12860), so

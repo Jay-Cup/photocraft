@@ -35,7 +35,8 @@ pub type RecordedStepFor = fn(&Session, &str, &Value, Option<&[LayerId]>) -> Opt
 pub type RecordedStep = fn(&Session, &str, Value, Option<&[LayerId]>) -> Value;
 /// A step joined the recording; `true` when its request ran under automation's gate.
 pub type StepRecorded = fn(&mut Session, bool, &str, &Value);
-/// Folds the step into the journal's last entry instead of adding it; `true` when it did.
+/// Folds the step into the entry of the gesture it continues instead of adding it; `true` when it did. That entry is
+/// the journal's last one, or only entries that changed no document follow it.
 pub type CoalesceJournal = fn(&mut Session, &str, &Value) -> bool;
 /// Commits the steps recorded so far to the action being recorded.
 pub type FlushRecording = fn(&mut Session) -> Result<()>;

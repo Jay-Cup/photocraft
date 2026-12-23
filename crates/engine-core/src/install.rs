@@ -168,6 +168,7 @@ pub fn register(install: &mut Install) {
         Some(crate::artboard_cmds::recorded_duplicate(s, crate::layer_multi_cmds::recorded_step(s, id, p.clone(), pre_selected)))
     }));
     hooks.recorded_step = Some(crate::layer_multi_cmds::recorded_step);
+    hooks.coalesce_journal.push(crate::selection_cmds::wand_step::replace_adjusted);
     hooks.before_command.push(crate::float_cmds::before_dispatch);
     hooks.admit.push(crate::channel_cmds::admit_quick_mask);
     hooks.admit.push(crate::gradient_fill_cmds::admit_create);

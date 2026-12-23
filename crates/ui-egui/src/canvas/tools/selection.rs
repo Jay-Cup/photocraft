@@ -20,6 +20,7 @@ use craft::ui::primitives::Draw;
 use photocraft_doc::DocId;
 use serde_json::{Value, json};
 
+use super::wand_adjust::{AdjustableClick, WandAdjust, WandClick};
 use super::{FamilyTool, ToolScope};
 use crate::PhotocraftApp;
 use crate::canvas::document_display::CanvasHost;
@@ -118,6 +119,12 @@ impl SelectionTools {
             self.magnetic.reset();
             self.outline_canvas = None;
         }
+    }
+
+    /// The person set the options bar's Tolerance field for the Magic Wand: the last click's selection follows it.
+    pub(crate) fn wand_tolerance_edited(&mut self, tolerance: f32, ctx: &egui::Context) {
+        self.wand.adjust.edit_tolerance(tolerance);
+        craft::ui::runtime::frame::request_repaint(ctx);
     }
 
     /// A Lasso, Polygonal Lasso or Magnetic Lasso outline is open.
@@ -261,20 +268,14 @@ impl InsideSelectionDrag {
     }
 }
 
-/// The Magic Wand: a click tool of the app. A press inside the selection that drags it runs on `drag`; any other press
-/// is a click, answered after the run.
+/// The Magic Wand. A press inside the selection that drags it runs on `drag`; any other press is a click, answered after
+/// the run, whose Tolerance the rest of the gesture adjusts.
 #[derive(Default)]
 pub(crate) struct WandState {
     /// The drag of a press inside the selection.
     drag: InsideSelectionDrag,
-    /// The clicks of this pass, for [`drain`].
-    clicks: Vec<WandClick>,
-}
-
-/// A Magic Wand click: where, and how it combines with the selection.
-struct WandClick {
-    at: Point,
-    operation: SelectionOperation,
+    /// The clicks, for [`drain`], and the changes of the last one's Tolerance.
+    adjust: WandAdjust,
 }
 
 type RectangleKey = (u64, u64, u64);
@@ -787,7 +788,8 @@ impl CanvasTool for SelectionPass<'_> {
 }
 
 /// The Magic Wand for one pass. A press inside the selection that drags it (an outline in New mode, the pixels with
-/// Cmd) goes to the wand's marquee; a Cmd press elsewhere is the Move stand-in's; any other press is a click.
+/// Cmd) goes to the wand's marquee; a Cmd press elsewhere is the Move stand-in's; any other press is a click, and its
+/// drag adjusts the Tolerance.
 struct WandPass<'a> {
     state: &'a mut WandState,
     probe: &'a PcSelection,
@@ -805,11 +807,13 @@ impl WandPass<'_> {
     }
 
     /// The Magic Wand's cursor (#16817). Over a selection a press would drag, and while that drag runs, it is the
-    /// marquee's move cursor, the one every selection tool shows there (#12572). Otherwise it is the toolbar's wand with
-    /// the hotspot at its tip, badged by the rule the Marquees and the Lassos share: "+", "−" or "×" for the keys or the
-    /// options bar's mode when there is a selection to combine with. Precise Other Cursors or Caps Lock give the crosshair.
+    /// marquee's move cursor, the one every selection tool shows there (#12572). Otherwise, and while a click's drag
+    /// adjusts the Tolerance over its own selection, it is the toolbar's wand with the hotspot at its tip, badged by the
+    /// rule the Marquees and the Lassos share: "+", "−" or "×" for the keys or the options bar's mode when there is a
+    /// selection to combine with. Precise Other Cursors or Caps Lock give the crosshair.
     fn wand_cursor(&mut self, cx: &ToolContext<'_>) -> Cursor {
-        let over = cx.pointer.as_ref().is_some_and(|pointer| cx.space().is_some_and(|space| self.drag_kind(pointer, space.view.to_doc(pointer.pos)).is_some()));
+        let over = !self.state.adjust.pressed()
+            && cx.pointer.as_ref().is_some_and(|pointer| cx.space().is_some_and(|space| self.drag_kind(pointer, space.view.to_doc(pointer.pos)).is_some()));
         if self.state.drag.active() || over {
             return self.state.drag.cursor(self.probe, cx);
         }
@@ -839,20 +843,23 @@ impl CanvasTool for WandPass<'_> {
             return ToolAction::Ignored;
         }
         let operation = SelectionOperation::resolve(self.bar, pointer.mods, self.probe.has_selection());
-        self.state.clicks.push(WandClick { at, operation });
-        ToolAction::Done
+        self.state.adjust.press(WandClick { at, operation }, pointer, cx);
+        ToolAction::Claimed
     }
 
     fn drag(&mut self, pointer: &ToolPointer, cx: &mut ToolContext<'_>) {
         self.state.drag.drag(self.probe, pointer, cx);
+        self.state.adjust.drag(pointer);
     }
 
     fn release(&mut self, pointer: &ToolPointer, cx: &mut ToolContext<'_>) {
         self.state.drag.release(self.probe, pointer, cx);
+        self.state.adjust.release(pointer);
     }
 
     fn cancel(&mut self, reason: CancelReason, cx: &mut ToolContext<'_>) {
         self.state.drag.cancel(self.probe, reason, cx);
+        self.state.adjust.cancel();
     }
 
     fn paint(&self, _draw: &Draw<'_>, _cx: &ToolContext<'_>) {}
@@ -860,6 +867,11 @@ impl CanvasTool for WandPass<'_> {
     /// The marquee's selection drag takes every move from the press, as the marquee's own does.
     fn takes_every_move(&self) -> bool {
         self.state.drag.active()
+    }
+
+    /// A drag that adjusts the Tolerance is measured across the screen: the picture stays where it is.
+    fn autoscrolls(&self) -> bool {
+        !self.state.adjust.pressed()
     }
 
     fn command_form(&self) -> ToolPath {
@@ -1077,9 +1089,8 @@ pub(crate) fn drain(app: &mut PhotocraftApp, state: &mut SelectionTools, _respon
         apply(app, &mut state.lock_prompted, Tool::MagneticLasso, event);
     }
     state.wand.drag.drain(app, Tool::MagicWand);
-    for click in std::mem::take(&mut state.wand.clicks) {
-        wand_click(app, &click);
-    }
+    let wand_active = app.ui.tool == Tool::MagicWand;
+    state.wand.adjust.drain(app, wand_active, wand_click);
     // PLAN: assumed `magnetic_lasso_ui::store(app: &mut PhotocraftApp, tool: &MagneticLassoTool<PcEdges>)` (tools-w64).
     magnetic_lasso_ui::store(app, &state.magnetic);
 }
@@ -1119,13 +1130,14 @@ fn apply(app: &mut PhotocraftApp, prompted: &mut bool, tool: Tool, event: Select
     }
 }
 
-/// A Magic Wand click: a New click off the document deselects (Photoshop's "Deselect", #11782), any other samples.
-fn wand_click(app: &mut PhotocraftApp, click: &WandClick) {
+/// A Magic Wand click: a New click off the document deselects (Photoshop's "Deselect", #11782), any other samples. A
+/// sample that selected something can still be adjusted, unless Live Tolerance is off.
+fn wand_click(app: &mut PhotocraftApp, click: &WandClick) -> Option<AdjustableClick> {
     let (x, y) = (click.at.x.floor(), click.at.y.floor());
     let on_canvas = app.session.active().is_some_and(|st| st.doc.bounds().contains(x as i32, y as i32));
     if click.operation == SelectionOperation::New && !on_canvas {
         deselect(app);
-        return;
+        return None;
     }
     let o = app.ui.tool_options.clone();
     // With nothing selected, a Subtract or Intersect click makes a new selection, as the reference's does (measured).
@@ -1135,13 +1147,13 @@ fn wand_click(app: &mut PhotocraftApp, click: &WandClick) {
         op => op,
     };
     let mode = crate::tool_feedback::mode_name(operation);
-    let params = json!({"x": x, "y": y, "tolerance": o.tolerance, "contiguous": o.contiguous, "antiAlias": o.anti_alias, "sampleAllLayers": o.sample_all.magic_wand, "sampleSize": o.magic_wand_sample_size, "mode": mode});
-    match app.run("select.magicWand", params) {
+    let params = json!({"x": x, "y": y, "contiguous": o.contiguous, "antiAlias": o.anti_alias, "sampleAllLayers": o.sample_all.magic_wand, "sampleSize": o.magic_wand_sample_size, "mode": mode});
+    match AdjustableClick::click(app, params, o.tolerance) {
+        Ok(Some(click)) => return o.magic_wand_live_tolerance.then_some(click),
         // A click that leaves nothing selected says so, as the reference does (#11781); the command itself only reports it.
-        Ok(r) if r["selected"] == json!(false) => {
+        Ok(None) => {
             let _ = crate::dialogs::alerts::warning_once(app, tl!("No pixels are selected."), WAND_NO_PIXELS_PREF);
         }
-        Ok(_) => {}
         Err(e) if e == photocraft_engine::selection_cmds::WAND_GROUP_TARGET_ERROR => {
             // The reference answers a group target with Sample All Layers off with an alert and an OK
             // button, not the status line (#11784). The engine ran nothing, so the selection and the
@@ -1151,6 +1163,7 @@ fn wand_click(app: &mut PhotocraftApp, click: &WandClick) {
         // Every other answer, and every other tool's error, stays on the status line (`run`).
         Err(e) => crate::dialogs::alerts::report_error(app, e),
     }
+    None
 }
 
 /// The "Don't show again" key of the Magic Wand's "No pixels are selected." alert.

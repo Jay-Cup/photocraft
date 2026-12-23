@@ -13,6 +13,7 @@ use crate::commands::CommandSpec;
 use crate::{EngineError, Result, Session};
 
 mod modify_window;
+pub mod wand_step;
 
 #[cfg(test)]
 mod color_range_performance;
@@ -228,7 +229,7 @@ fn wand_sample_size(p: &Value) -> Result<u32> {
             .as_u64()
             .and_then(|n| u32::try_from(n).ok())
             .filter(|n| SAMPLE_SIZES.contains(n))
-            .ok_or_else(|| EngineError::BadParams { cmd: "select.magicWand".into(), msg: format!("`sampleSize` = {v} must be one of {SAMPLE_SIZES:?}") }),
+            .ok_or_else(|| EngineError::BadParams { cmd: wand_step::COMMAND.into(), msg: format!("`sampleSize` = {v} must be one of {SAMPLE_SIZES:?}") }),
     }
 }
 
@@ -330,21 +331,23 @@ fn magic_wand(s: &mut Session, p: &Value) -> Result<Value> {
     // the image itself stays as it is.
     let reference = wand_average(&pixels, (x, y), size);
     let m = mode(p);
+    let (base, adjusts) = wand_step::base(s);
     // Subtract and Intersect grow the region from the seed through the selection only (#11779).
     // A global match (Contiguous off) ignores the limit, so it skips the full-area mask.
     let contiguous = b(p, "contiguous", true);
     let within = (contiguous && matches!(m, SelectionMode::Subtract | SelectionMode::Intersect))
-        .then(|| s.active().and_then(|st| st.doc.selection.as_ref()).map(|sel| sel::mask_from_surface(Some(sel), pixels.area)))
+        .then(|| base.as_ref().map(|sel| sel::mask_from_surface(Some(sel), pixels.area)))
         .flatten();
     let how =
         sel::WandMatch { within: within.as_deref(), reference, ..sel::WandMatch::new(f(p, "tolerance", 32.0), contiguous, b(p, "antiAlias", true), bound) };
     let region = sel::wand_region_on(&pixels, (x, y), &how);
     drop(picture);
     let selected = s.edit("Magic Wand", |doc, _| {
-        doc.selection = sel::combine_region(doc.selection.as_ref(), region.as_ref(), m);
+        doc.selection = sel::combine_region(base.as_ref(), region.as_ref(), m);
         Ok(doc.selection.is_some())
     })?;
-    Ok(json!({ "selected": selected }))
+    wand_step::note(s, base, adjusts);
+    Ok(json!({ "selected": selected, "adjusted": adjusts }))
 }
 
 fn parse_color(p: &Value) -> [f32; 3] {
@@ -1020,7 +1023,7 @@ pub fn specs() -> Vec<CommandSpec> {
             "select.magicWand",
             "Magic Wand",
             [],
-            r##"{"x":px,"y":px,"tolerance":0..255=32,"contiguous":bool=true,"antiAlias":bool=true,"sampleAllLayers":bool=false,"sampleSize":1|3|5|11|31|51|101=1,"mode":"replace|add|subtract|intersect"="replace"} (samples the visible alpha, Quick Mask, or layer mask when that is the picture; an 8-bit Lab or CMYK document with sampleAllLayers off measures it on the active layer's own stored channels: Lightness/a/b, or the four inks with the largest difference counting; sampleAllLayers samples the RGB composite; a top-level group target that holds layers and no nested group, with sampleAllLayers false and no alpha, Quick Mask or layer mask shown as the picture, is refused, and the selection and history stay as they are (an empty or nested group still selects, not measured); sampleSize 1 is Point Sample, else the side of the averaged square)"##,
+            r##"{"x":px,"y":px,"tolerance":0..255=32,"contiguous":bool=true,"antiAlias":bool=true,"sampleAllLayers":bool=false,"sampleSize":1|3|5|11|31|51|101=1,"mode":"replace|add|subtract|intersect"="replace","coalesce":str?} (samples the visible alpha, Quick Mask, or layer mask when that is the picture; an 8-bit Lab or CMYK document with sampleAllLayers off measures it on the active layer's own stored channels: Lightness/a/b, or the four inks with the largest difference counting; sampleAllLayers samples the RGB composite; a top-level group target that holds layers and no nested group, with sampleAllLayers false and no alpha, Quick Mask or layer mask shown as the picture, is refused, and the selection and history stay as they are (an empty or nested group still selects, not measured); sampleSize 1 is Point Sample, else the side of the averaged square; to adjust the latest click, repeat the whole call with the same `coalesce` key and the changed values, omitted ones take their defaults: the result replaces that step and combines with the selection from before it; once anything else changed the document or its layer or channel, the call combines with the selection as it is; the reply has `selected` and `adjusted`)"##,
             has_doc,
             magic_wand
         ),
@@ -1075,6 +1078,9 @@ mod tests;
 
 #[cfg(test)]
 mod wand_rgb_channel_tests;
+
+#[cfg(test)]
+mod wand_adjust_step_tests;
 
 #[cfg(test)]
 #[path = "polygon_lasso_off_canvas_selection_tests.rs"]

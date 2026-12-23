@@ -572,8 +572,8 @@ fn magnetic_settings(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
     }
 }
 
-/// The Magic Wand: operations, Sample Size, Tolerance, Anti-alias, Contiguous, Sample All Layers,
-/// Select Subject and Select and Mask.
+/// The Magic Wand: operations, Sample Size, Tolerance, Live Tolerance, Anti-alias, Contiguous, Sample All
+/// Layers, Select Subject and Select and Mask.
 fn wand(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
     operation_segments(app, ui, true);
     divider(ui);
@@ -586,6 +586,19 @@ fn wand(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
     divider(ui);
     if let Some(next) = number(ui, "tolerance", label("Tolerance"), f64::from(app.ui.tool_options.tolerance), 0.0..=255.0, None, None) {
         app.ui.tool_options.tolerance = next as f32;
+        // The selection of the last click follows the field while that click is still the latest step.
+        if app.ui.tool_options.magic_wand_live_tolerance {
+            app.canvas_tools.selection.wand_tolerance_edited(next as f32, ui.ctx());
+        }
+    }
+    let live = Checkbox::new(Bind::given(app.ui.tool_options.magic_wand_live_tolerance))
+        .label(label("Live Tolerance"))
+        .tooltip(tl!("Drag sideways after a click, or change Tolerance, to adjust that selection").to_owned())
+        .show(ui)
+        .value()
+        .copied();
+    if let Some(next) = live {
+        app.ui.tool_options.magic_wand_live_tolerance = next;
     }
     anti_alias(app, ui, true);
     if let Some(next) = check(ui, label("Contiguous"), app.ui.tool_options.contiguous, true) {

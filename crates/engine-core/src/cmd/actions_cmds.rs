@@ -783,7 +783,7 @@ pub(crate) fn flush_recording(s: &mut Session) -> Result<()> {
     if s.actions().list.action(idx).is_none() {
         return Err(bad("actions.stop", "the action being recorded no longer exists"));
     }
-    let steps = fold_recorded_nudges(pending_steps(s, idx).cloned());
+    let steps = fold_recorded_nudges(pending_steps(s, idx).cloned().map(crate::selection_cmds::wand_step::forget_key));
     s.recording.target = Some((s.journal.len(), idx));
     crate::type_edit_steps::forget(s);
     if !steps.is_empty() {

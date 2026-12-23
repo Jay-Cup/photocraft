@@ -177,6 +177,8 @@ pub struct EditState {
     pub find_start: Option<LayerId>,
     /// Multi-selection a Find Next narrowed to its match layer, put back when the search ends.
     pub find_selection: Option<FindSelection>,
+    /// The last keyed Magic Wand call, which another with its key adjusts.
+    pub(crate) wand_step: Option<crate::selection_cmds::wand_step::WandStep>,
 }
 
 // ---------------------------------------------------------------------------------------------
