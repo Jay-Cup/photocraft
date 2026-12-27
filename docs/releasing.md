@@ -255,6 +255,8 @@ goes in `CARGO_TARGET_<TRIPLE>_RUSTFLAGS`, so host build scripts aren't affected
   `ARPPRODUCTICON` names an Icon element. The Add/Remove Programs icon identifier keeps the
   `.exe` extension, because MSI uses it as the cached icon filename.
   `package.ps1` also validates the built MSI with ICE50 before signing it.
+- `.pcraft`, PSD/PSB and image files each show their own icon (`assets/app-icon/documents/`), embedded in
+  `photocraft.exe` after the app icon and named by `IconIndex` in `photocraft.wxs`.
 - **Portable zip:** it ships `packaging/windows/portable.txt` beside `photocraft.exe`. That
   marker (or a `PhotoCraft.portable` file) switches on portable mode: preferences, presets,
   recovery autosaves and the GPU startup marker go to `PhotoCraftData\` next to the exe instead

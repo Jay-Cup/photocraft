@@ -36,6 +36,10 @@ kitsune, the project owner's drawing made in ArtCraft: the macOS files can only 
 - `photocraft-1024.png`: 1024 px render on the macOS grid.
 - `photocraft.icns`: macOS bundle icon (`CFBundleIconFile`).
 - `photocraft.ico`: Windows icon, 16–256 px, embedded in the `.exe` by `apps/photocraft/build.rs`.
+- `documents/`: the Windows file type icons, a navy page with the fox: `document.ico` (`.pcraft`), `psd.ico`
+  (PSD and PSB, labelled) and `image.ico` (other images, with a landscape). Each `.svg` is drawn for the
+  size in its name; `page-*.svg` is shared by all three. `build.rs` embeds them in the `.exe` after the app
+  icon, and `packaging/windows/photocraft.wxs` gives each file type its own.
 - `hicolor/<size>/apps/ai.storyteller.photocraft.png` (16–512) and `hicolor/scalable/...svg`:
   Linux icon theme. The scalable slot wraps the 512 px render (same artwork) because QtSvg drops
   the trace's 319 KB ink path and draws only the silhouette in Qt-based launchers. The wrapper

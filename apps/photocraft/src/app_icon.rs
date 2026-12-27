@@ -1,7 +1,8 @@
 //! The app icon, everywhere Windows, macOS and Linux show one (#248).
 //!
 //! - **Executable:** `build.rs` selects the stable or nightly-only `.ico` (16–256 px) as icon
-//!   resource 1, which Explorer, Alt+Tab and an unpinned taskbar button fall back to.
+//!   resource 1, which Explorer, Alt+Tab and an unpinned taskbar button fall back to. The file type
+//!   icons (`build_channel::DOCUMENT_ICONS`) follow it.
 //! - **Window:** [`window_icon`] sets the title-bar and taskbar icon at runtime (`WM_SETICON` on
 //!   Windows, `_NET_WM_ICON` on X11, the Dock when running unbundled on macOS).
 //! - **Start Menu shortcut (MSI):** the taskbar matches a running window to the shortcut that
@@ -175,19 +176,27 @@ mod tests {
         }
     }
 
-    /// The `.ico` build.rs embeds: every size Windows asks for, each a valid PNG or BMP image.
+    /// The `.ico` files build.rs embeds: every size Windows asks for, each a valid PNG or BMP image.
     #[test]
-    fn exe_icon_has_every_shell_size() {
-        assert_eq!((u16_at(ICO, 0), u16_at(ICO, 2)), (0, 1), "ICONDIR header, type 1 (icon)");
-        let n = u16_at(ICO, 4);
+    fn exe_icons_have_every_shell_size() {
+        has_every_shell_size("photocraft.ico", ICO);
+        for (_, path) in crate::build_channel::DOCUMENT_ICONS {
+            let ico = std::fs::read(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(path)).unwrap();
+            has_every_shell_size(path, &ico);
+        }
+    }
+
+    fn has_every_shell_size(name: &str, ico: &[u8]) {
+        assert_eq!((u16_at(ico, 0), u16_at(ico, 2)), (0, 1), "ICONDIR header, type 1 (icon)");
+        let n = u16_at(ico, 4);
         let mut sizes = Vec::new();
         for i in 0..n {
             let e = 6 + i * 16;
-            let w = if ICO[e] == 0 { 256 } else { ICO[e] as usize };
-            let h = if ICO[e + 1] == 0 { 256 } else { ICO[e + 1] as usize };
+            let w = if ico[e] == 0 { 256 } else { ico[e] as usize };
+            let h = if ico[e + 1] == 0 { 256 } else { ico[e + 1] as usize };
             assert_eq!(w, h);
-            let (len, off) = (u32_at(ICO, e + 8), u32_at(ICO, e + 12));
-            let data = ICO.get(off..off + len).expect("image data inside the file");
+            let (len, off) = (u32_at(ico, e + 8), u32_at(ico, e + 12));
+            let data = ico.get(off..off + len).expect("image data inside the file");
             let png = data.starts_with(b"\x89PNG\r\n\x1a\n");
             let bmp = data.len() >= 40 && u32_at(data, 0) == 40;
             assert!(png || bmp, "{w}px entry is neither PNG nor BMP");
@@ -199,7 +208,7 @@ mod tests {
             sizes.push(w);
         }
         for want in [16, 24, 32, 48, 64, 256] {
-            assert!(sizes.contains(&want), "photocraft.ico lacks {want}px (has {sizes:?})");
+            assert!(sizes.contains(&want), "{name} lacks {want}px (has {sizes:?})");
         }
     }
 
@@ -220,6 +229,17 @@ mod tests {
     fn elements<'a>(xml: &'a str, tag: &str) -> Vec<&'a str> {
         let open = format!("<{tag} ");
         xml.match_indices(&open).map(|(i, _)| &xml[i..i + xml[i..].find('>').unwrap()]).collect()
+    }
+
+    /// Each file type shows its own icon from `photocraft.exe`, not the app icon (index 0) or another type's.
+    #[test]
+    fn msi_file_types_point_at_their_own_embedded_icon() {
+        let types = elements(WXS, "ProgId");
+        assert_eq!(types.len(), crate::build_channel::DOCUMENT_ICONS.len());
+        for (i, (id, _)) in crate::build_channel::DOCUMENT_ICONS.iter().enumerate() {
+            let e = types.iter().find(|e| attr(e, "Id") == Some(id)).unwrap_or_else(|| panic!("no <ProgId Id=\"{id}\">"));
+            assert_eq!((attr(e, "Icon"), attr(e, "IconIndex")), (Some("PhotocraftExe"), Some((i + 1).to_string().as_str())), "{id}");
+        }
     }
 
     /// Icons are cached under their `<Icon Id>`; without an extension the shell shows a blank page
