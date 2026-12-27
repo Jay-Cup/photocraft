@@ -1,5 +1,5 @@
 //! Records the checkout's git commit for `--version` (`git_checkout.rs`, every target), and on
-//! Windows only embeds the app icon and version info (VERSIONINFO) into `photocraft.exe` and reserves its main
+//! Windows only embeds the app and file type icons and version info (VERSIONINFO) into `photocraft.exe` and reserves its main
 //! thread's stack.
 //!
 //! On every other target the Windows part does nothing. A missing resource compiler is a warning, so a
@@ -34,6 +34,9 @@ fn main() {
     };
     println!("cargo:rerun-if-changed=../../assets/app-icon/photocraft.ico");
     println!("cargo:rerun-if-changed=../../assets/app-icon/photocraft-nightly.ico");
+    for (_, path) in build_channel::DOCUMENT_ICONS {
+        println!("cargo:rerun-if-changed={path}");
+    }
     println!("cargo:rerun-if-env-changed=PHOTOCRAFT_REQUIRE_WINRES");
     println!("cargo:rerun-if-changed=git_checkout.rs");
     git_checkout::emit();
@@ -83,6 +86,10 @@ fn main() {
         .set("LegalCopyright", "Copyright (c) the PhotoCraft authors. MIT OR Apache-2.0.")
         .set("OriginalFilename", "photocraft.exe")
         .set("InternalName", "photocraft");
+    // The app icon is resource 1. Windows counts icons in the order of their ids, so these are index 1 and up.
+    for (i, (_, path)) in build_channel::DOCUMENT_ICONS.iter().enumerate() {
+        res.set_icon_with_id(path, &(i + 2).to_string());
+    }
     if nightly {
         // Launcher verifies the PE ProductVersion against the exact feed identity, not FileVersion.
         res.set("ProductVersion", &built_version);

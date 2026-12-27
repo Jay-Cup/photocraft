@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M6.5,0.5 H20.5 L27.5,7.5 V29.5 A2,2 0 0 1 25.5,31.5 H6.5 A2,2 0 0 1 4.5,29.5 V2.5 A2,2 0 0 1 6.5,0.5 Z" fill="#1b2a44" stroke="#7f96bf" stroke-width="1" stroke-linejoin="round"/><path d="M20.5,0.5 V6.5 A1.0,1.0 0 0 0 21.5,7.5 H27.5 Z" fill="#8ea5cf" stroke="#7f96bf" stroke-width="1" stroke-linejoin="round"/><path d="M5.0,22 H27.0 V29.5 A1.5,1.5 0 0 1 25.5,31.0 H6.5 A1.5,1.5 0 0 1 5.0,29.5 Z" fill="#2f7bf5"/><rect x="12" y="23" width="8" height="7" rx="0.7000000000000001" fill="#ffffff"/><path d="M12.64,29.16 L14.879999999999999,25.52 L16.4,27.76 L17.52,26.5 L19.36,29.16 Z" fill="#2f7bf5"/><circle cx="17.92" cy="24.89" r="0.84" fill="#2f7bf5"/><g transform="translate(8 6) scale(1.00000)">
+  <polygon points="0,8 2,6.4 3,4 3,1 4,1 6,4 7,4 9,1 10,1 10,4 11,3.4 11,0 13,1 14.4,3 15,5 16,8 16,11 14.5,13.5 12,15.3 9,16 6,15.4 1,16 2.2,12.8 1.6,10.4" fill="#2f7bf5"/>
+  <polygon points="0,8 2.4,7 6,6 9,7.4 7,9 4.4,12 3.2,13.6 1,16 2.2,12.8 1.6,10.4" fill="#ffffff"/>
+  <polygon points="1,16 3.6,13.2 8,11 11.5,9.4 13.4,7.2 14.4,3.4 16,6.6 16,9 14,11 11,12.6 7,13.6 4,14.8" fill="#ffffff"/>
+  <polygon points="3,8 5,8 5,9.3 4,9.3" fill="#2f7bf5"/>
+</g></svg>

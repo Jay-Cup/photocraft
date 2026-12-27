@@ -17,6 +17,14 @@ pub fn windows_icon_path(nightly: bool) -> &'static str {
     if nightly { "../../assets/app-icon/photocraft-nightly.ico" } else { "../../assets/app-icon/photocraft.ico" }
 }
 
+/// The file type icons `photocraft.exe` carries after the app icon: the MSI `ProgId` that shows each and its file.
+/// The first is icon index 1; `photocraft.wxs` refers to them by that index.
+pub const DOCUMENT_ICONS: [(&str, &str); 3] = [
+    ("Photocraft.Document", "../../assets/app-icon/documents/document.ico"),
+    ("Photocraft.PhotoshopDocument", "../../assets/app-icon/documents/psd.ico"),
+    ("Photocraft.Image", "../../assets/app-icon/documents/image.ico"),
+];
+
 #[cfg(test)]
 mod tests {
     use super::*;
