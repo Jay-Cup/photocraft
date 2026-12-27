@@ -53,6 +53,19 @@ for s in 16 20 24 32 40 48 64 128 256; do
 done
 (cd "$ROOT" && cargo run -q -p xtask -- ico "$DIR/photocraft.ico" "${ICO_PNGS[@]}")
 
+# Windows file type icons: a page with the compact fox, drawn for each size up to 48 px (page-*.svg, without
+# a label, is every type's version up to 24 px), and the full fox above.
+DOCS="$DIR/documents"
+for kind in document psd image; do
+  DOC_PNGS=()
+  for s in 16 20 24 32 40 48 64 128 256; do
+    if ((s <= 24)); then svg="page-$s"; elif ((s <= 48)); then svg="$kind-$s"; else svg="$kind-256"; fi
+    render "$DOCS/$svg.svg" "$s" "$TMP/$kind-$s.png"
+    DOC_PNGS+=("$TMP/$kind-$s.png")
+  done
+  (cd "$ROOT" && cargo run -q -p xtask -- ico "$DOCS/$kind.ico" "${DOC_PNGS[@]}")
+done
+
 # macOS .icns.
 if command -v iconutil >/dev/null; then
   SET="$TMP/photocraft.iconset"
