@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Regenerate every app icon from assets/app-icon/photocraft.svg (the canonical master) and, for 48 px and
+# Regenerate every app icon from assets/app-icon/photocraft.svg (the canonical master) and, for 20 px and
 # below, photocraft-compact.svg (the same fox with fewer, larger shapes).
 #
 # Needs: resvg (brew install resvg / cargo install resvg). On macOS, iconutil also writes the
@@ -24,11 +24,9 @@ sed 's/viewBox="0 0 512 512"/viewBox="-62 -62 636 636"/' "$SVG" >"$MAC"
 
 render() { resvg -w "$2" -h "$2" "$1" "$3" </dev/null; }
 # The artwork to draw at $1 px.
-art() { if (($1 <= 48)); then echo "$COMPACT"; else echo "$SVG"; fi; }
+art() { if (($1 <= 20)); then echo "$COMPACT"; else echo "$SVG"; fi; }
 
 render "$MAC" 1024 "$DIR/photocraft-1024.png"
-# The Windows window icon: eframe scales it down to the title-bar and taskbar sizes.
-render "$COMPACT" 256 "$DIR/photocraft-compact.png"
 
 # Linux hicolor theme.
 for s in 16 24 32 48 64 128 256 512; do

@@ -506,7 +506,7 @@ The keychain is deleted at the end of the job.
 blue and white (MIT, see `LICENSE.txt` there; palette and geometry in `README.md`). The committed
 `photocraft.icns` still holds the original nine-tailed kitsune until the script runs on a Mac. `packaging/icons.sh` regenerates the 1024 px PNG, the `.icns`, the `.ico` (packed by
 `cargo xtask ico`) and the hicolor PNGs from it, using
-`photocraft-compact.svg` for 48 px and below. It needs `resvg`, plus `iconutil` on macOS.
+`photocraft-compact.svg` for 20 px and below. It needs `resvg`, plus `iconutil` on macOS.
 The outputs are committed, so packaging never needs those tools.
 
 ## Checks

@@ -1,7 +1,7 @@
 # PhotoCraft app icon
 
 The stable icon in this fork is **Edgework**, a flat fox by OmegaDarling, in blue and white with no
-background. Up to 48 px it is drawn from a compact version with fewer, larger shapes.
+background. Up to 20 px it is drawn from a compact version with fewer, larger shapes.
 
 ## Palette
 
@@ -30,8 +30,7 @@ kitsune, the project owner's drawing made in ArtCraft: the macOS files can only 
 ## Files
 
 - `photocraft.svg`: canonical master.
-- `photocraft-compact.svg`: the version for 48 px and below; the title bar draws it directly.
-- `photocraft-compact.png`: its 256 px render, the window icon on Windows.
+- `photocraft-compact.svg`: the version for 20 px and below; the title bar draws it directly.
 - `photocraft-small.svg`: lighter trace (traced at 1024 px); source for the macOS DMG background.
 - `photocraft-1024.png`: 1024 px render on the macOS grid.
 - `photocraft.icns`: macOS bundle icon (`CFBundleIconFile`).
