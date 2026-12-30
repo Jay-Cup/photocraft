@@ -57,7 +57,10 @@ fn the_floating_title_bar_paints_the_app_mark_left_of_the_unchanged_title_and_ca
         _ => None,
     };
     assert!(painted(&bare, left_picture).is_none(), "the plain title bar has no mark");
-    assert!(painted(&branded, left_picture).is_some(), "the floating bar paints the mark at the start");
+    let mark = painted(&branded, left_picture).expect("the floating bar paints the mark at the start");
+    let icon = craft::ui::runtime::env::Env::of_root(&branded.ctx).tokens.tokens().size.icon.md;
+    assert!(mark.height() > icon, "the mark is larger than the bar's other icons: {mark:?}");
+    assert!((mark.center().y - branded_title.center().y).abs() <= 2.0, "the mark sits on the title's line: {mark:?} {branded_title:?}");
     assert!(branded.query_all_by_role(Role::Image).next().is_none(), "the mark is decorative");
     for name in ["Minimize", "Maximize", "Close"] {
         let caption = |h: &Harness<'static, ()>| h.get_by_role_and_label(Role::Button, name).rect();

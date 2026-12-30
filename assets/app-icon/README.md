@@ -29,8 +29,8 @@ kitsune, the project owner's drawing made in ArtCraft: the macOS files can only 
 
 ## Files
 
-- `photocraft.svg`: canonical master.
-- `photocraft-compact.svg`: the version for 20 px and below; the title bar draws it directly.
+- `photocraft.svg`: canonical master; the title bar draws it directly.
+- `photocraft-compact.svg`: the version for 20 px and below.
 - `photocraft-small.svg`: lighter trace (traced at 1024 px); source for the macOS DMG background.
 - `photocraft-1024.png`: 1024 px render on the macOS grid.
 - `photocraft.icns`: macOS bundle icon (`CFBundleIconFile`).

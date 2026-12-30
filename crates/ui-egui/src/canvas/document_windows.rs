@@ -6,7 +6,7 @@ use craft::behavior::canvas::zoom::wrapped_canvas;
 use craft::behavior::kurbo::Size;
 use craft::host::target::WindowState;
 use craft::ui::canvas::{ToolHost, ViewCommands, ViewRequest};
-use craft::ui::contract::{Props as _, Show as _, ShowContainer as _, SizeLimits};
+use craft::ui::contract::{Props as _, ShowContainer as _, SizeLimits};
 use craft::ui::runtime::env::{Env, Overrides, with_env};
 use craft::ui::runtime::windows::{WindowAction, WindowHost, WindowLevel};
 use craft::ui::shell::{DocumentWindow, ScreenMode, ShellWords, Title, TitleBar};
@@ -1867,14 +1867,7 @@ fn window_title_bar(ui: &mut egui::Ui, title: Title) -> Option<ShownBar> {
     if !host.viewports_available() || matches!(host.frame(), Frame::Native) {
         return None;
     }
-    let out = TitleBar::new().show_titled(
-        ui,
-        title,
-        |ui, _| {
-            crate::panels::brand::mark().show(ui);
-        },
-        |_, _| {},
-    );
+    let out = TitleBar::new().show_titled(ui, title, |ui, _| crate::panels::brand::show_mark(ui), |_, _| {});
     Some(ShownBar { rect: out.response.rect, close: out.close_requested })
 }
 

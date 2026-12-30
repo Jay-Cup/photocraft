@@ -1,4 +1,3 @@
-use craft::ui::contract::Show as _;
 use craft::ui::shell::{Title, TitleBar};
 
 use super::{PhotocraftApp, brand};
@@ -16,7 +15,7 @@ pub fn title_bar(app: &mut PhotocraftApp, ui: &mut egui::Ui) {
         ui,
         Title::new(title),
         |ui, _| {
-            brand::mark().show(ui);
+            brand::show_mark(ui);
             // With the macOS menu bar the menus are at the top of the screen instead.
             if app.services.native_menu.is_none() {
                 crate::menus::menu_bar(app, ui);
